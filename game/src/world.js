@@ -224,7 +224,7 @@ export function createWorld(seed = 1) {
   // ---- hotspots, per scene ----
 
   const lampHotspots = [
-    hotspot('lamp', 512, 168, 256, 268, 'The great lamp', 640, useLamp),
+    hotspot('lamp', 512, 168, 256, 268, 'The great lamp', 720, useLamp),
     hotspot('oil', 128, 316, 104, 104, 'Oil can', 180, takeOil),
     hotspot('crank', 836, 430, 120, 120, 'Crank wheel', 896, useCrank),
     hotspot('window', 984, 108, 188, 168, 'Window — the sea', 1078, useWindow),

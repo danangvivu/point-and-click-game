@@ -56,8 +56,8 @@ export function stageShot(name, world) {
     }
     world.selectedItem = 'matches';
     world.line = LINES.lampOiledWickUp;
-    world.mara.x = 640;
-    world.mara.targetX = 640;
+    world.mara.x = 720;
+    world.mara.targetX = 720;
     return;
   }
   // start: the opening frame, Mara at the door, the lamp dark.

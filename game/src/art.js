@@ -122,20 +122,33 @@ function drawLamp(ctx, world) {
   if (world.lampLit) {
     // The beam sweeps the night, slow and wide.
     const angle = Math.sin(world.time * 0.45) * 0.5;
-    const beam = ctx.createLinearGradient(cx, cy, cx + 560, cy + Math.sin(angle) * 220);
-    beam.addColorStop(0, 'rgba(255, 217, 119, 0.75)');
+    const beamEnd = cy + Math.sin(angle) * 220;
+    const beam = ctx.createLinearGradient(cx, cy, cx + 640, beamEnd);
+    beam.addColorStop(0, 'rgba(255, 217, 119, 0.92)');
     beam.addColorStop(1, 'rgba(255, 217, 119, 0)');
     ctx.fillStyle = beam;
     ctx.beginPath();
-    ctx.moveTo(cx + 60, cy - 46);
-    ctx.lineTo(cx + 560, cy + Math.sin(angle) * 220 - 130);
-    ctx.lineTo(cx + 560, cy + Math.sin(angle) * 220 + 130);
-    ctx.lineTo(cx + 60, cy + 46);
+    ctx.moveTo(cx + 60, cy - 58);
+    ctx.lineTo(cx + 640, beamEnd - 185);
+    ctx.lineTo(cx + 640, beamEnd + 185);
+    ctx.lineTo(cx + 60, cy + 58);
+    ctx.closePath();
+    ctx.fill();
+    // A brighter core inside the beam, so the light reads at a glance.
+    const core = ctx.createLinearGradient(cx, cy, cx + 640, beamEnd);
+    core.addColorStop(0, 'rgba(255, 246, 216, 0.55)');
+    core.addColorStop(1, 'rgba(255, 246, 216, 0)');
+    ctx.fillStyle = core;
+    ctx.beginPath();
+    ctx.moveTo(cx + 60, cy - 22);
+    ctx.lineTo(cx + 640, beamEnd - 70);
+    ctx.lineTo(cx + 640, beamEnd + 70);
+    ctx.lineTo(cx + 60, cy + 22);
     ctx.closePath();
     ctx.fill();
     // Warm light spills across the room.
-    const glow = ctx.createRadialGradient(cx, cy, 40, cx, cy, 420);
-    glow.addColorStop(0, 'rgba(255, 217, 119, 0.30)');
+    const glow = ctx.createRadialGradient(cx, cy, 40, cx, cy, 540);
+    glow.addColorStop(0, 'rgba(255, 217, 119, 0.42)');
     glow.addColorStop(1, 'rgba(255, 217, 119, 0)');
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, FIELD.width, FIELD.height);
@@ -162,13 +175,22 @@ function drawLamp(ctx, world) {
   ctx.beginPath();
   ctx.arc(cx, cy, 118, 0, Math.PI * 2);
   ctx.fill();
+  // The Fresnel rings are deliberately off-centre, with a brass strut across
+  // the lens: concentric rings read as an archery target when the frame is
+  // shrunk, so the lens must never be perfectly symmetrical.
   ctx.strokeStyle = P.brass;
-  ctx.lineWidth = 5;
-  for (const r of [88, 58, 30]) {
+  for (const [r, ox, oy, w] of [[88, 7, -5, 5], [58, -9, 6, 4], [30, 4, 8, 6]]) {
+    ctx.lineWidth = w;
     ctx.beginPath();
-    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.arc(cx + ox, cy + oy, r, 0, Math.PI * 2);
     ctx.stroke();
   }
+  // A vertical brass strut holds the lens, left of the wick and flame.
+  ctx.fillStyle = P.brassDark;
+  ctx.fillRect(cx - 66, cy - 118, 9, 236);
+  ctx.fillStyle = P.brass;
+  ctx.fillRect(cx - 66, cy - 118, 9, 4);
+  ctx.fillRect(cx - 66, cy + 114, 9, 4);
   // The wick: low in its cradle, or raised and burning.
   const wickTop = world.wickRaised ? cy + 118 : cy + 132;
   ctx.strokeStyle = '#1c1410';
@@ -270,10 +292,19 @@ function drawStairsDoor(ctx, x, y, label) {
   ctx.beginPath();
   ctx.arc(x + 96, y + 120, 7, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = P.textDim;
-  ctx.font = '13px Georgia, serif';
+  // A small wooden sign above the door: a label below it would sit under
+  // the dialogue bar, so the name lives here, where it can be read.
+  ctx.fillStyle = '#5d4128';
+  roundRect(ctx, x - 6, y - 34, 128, 24, 6);
+  ctx.fill();
+  ctx.strokeStyle = '#4a331f';
+  ctx.lineWidth = 2;
+  roundRect(ctx, x - 6, y - 34, 128, 24, 6);
+  ctx.stroke();
+  ctx.fillStyle = P.textWarm;
+  ctx.font = 'bold 13px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillText(label, x + 58, y + 252);
+  ctx.fillText(label, x + 58, y - 17);
 }
 
 /** Mara, in her red coat: she reads by silhouette, and bobs as she walks. */
@@ -400,29 +431,35 @@ function drawFireplace(ctx, world) {
   ctx.fillStyle = '#17110d';
   roundRect(ctx, x + 34, y + 120, 128, 150, 60);
   ctx.fill();
-  // The fire itself: three tongues that never sit still.
-  const flick = Math.sin(world.time * 9) * 4 + Math.sin(world.time * 23) * 2;
+  // The fire itself: three tall tongues that never sit still, over two logs.
+  const flick = Math.sin(world.time * 9) * 5 + Math.sin(world.time * 23) * 3;
+  ctx.fillStyle = '#4a2c14';
+  roundRect(ctx, x + 48, y + 244, 100, 16, 8);
+  ctx.fill();
+  ctx.fillStyle = '#5d3a1a';
+  roundRect(ctx, x + 56, y + 232, 84, 14, 7);
+  ctx.fill();
   ctx.fillStyle = '#e8641c';
   ctx.beginPath();
-  ctx.moveTo(x + 60, y + 262);
-  ctx.quadraticCurveTo(x + 78, y + 200 + flick, x + 98, y + 262);
+  ctx.moveTo(x + 48, y + 262);
+  ctx.quadraticCurveTo(x + 74, y + 158 + flick, x + 108, y + 262);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#f2a41c';
   ctx.beginPath();
-  ctx.moveTo(x + 76, y + 262);
-  ctx.quadraticCurveTo(x + 92, y + 214 - flick, x + 112, y + 262);
+  ctx.moveTo(x + 64, y + 262);
+  ctx.quadraticCurveTo(x + 90, y + 182 - flick, x + 122, y + 262);
   ctx.closePath();
   ctx.fill();
   ctx.fillStyle = '#ffe08a';
   ctx.beginPath();
-  ctx.moveTo(x + 86, y + 262);
-  ctx.quadraticCurveTo(x + 96, y + 230 + flick, x + 108, y + 262);
+  ctx.moveTo(x + 78, y + 262);
+  ctx.quadraticCurveTo(x + 96, y + 204 + flick, x + 116, y + 262);
   ctx.closePath();
   ctx.fill();
   // Firelight on the wall.
-  const glow = ctx.createRadialGradient(x + 98, y + 200, 20, x + 98, y + 200, 260);
-  glow.addColorStop(0, 'rgba(242, 164, 28, 0.20)');
+  const glow = ctx.createRadialGradient(x + 98, y + 190, 20, x + 98, y + 190, 340);
+  glow.addColorStop(0, 'rgba(242, 164, 28, 0.34)');
   glow.addColorStop(1, 'rgba(242, 164, 28, 0)');
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, FIELD.width, FIELD.height);
@@ -494,12 +531,6 @@ function drawShelf(ctx, world) {
   ctx.fillRect(128, 434, 10, 26);
   ctx.fillRect(242, 434, 10, 26);
   drawOilCan(ctx, world, 150, 356);
-  if (!world.hasOil) {
-    ctx.fillStyle = P.textDim;
-    ctx.font = 'italic 13px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('oil', 190, 306);
-  }
 }
 
 function drawLampRoom(ctx, world) {
@@ -636,20 +667,26 @@ function drawInventory(ctx, world) {
       ctx.closePath();
       ctx.fill();
     } else {
-      ctx.fillStyle = '#b0483a';
-      ctx.fillRect(sx + 18, sy + 12, 28, 14);
-      ctx.fillStyle = P.textWarm;
-      ctx.font = 'bold 11px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('MATCHES', sx + 32, sy + 23);
+      // A matchbox: ochre box, dark striker strip, two matches with red
+      // heads poking out the top — it must read as matches, not a red blob.
+      ctx.fillStyle = '#c98f2e';
+      roundRect(ctx, sx + 12, sy + 18, 40, 26, 3);
+      ctx.fill();
+      ctx.fillStyle = '#3a2a1a';
+      ctx.fillRect(sx + 12, sy + 36, 40, 8);
       ctx.strokeStyle = '#e8dcc0';
       ctx.lineWidth = 3;
-      for (let m = 0; m < 3; m += 1) {
-        ctx.beginPath();
-        ctx.moveTo(sx + 18 + m * 12, sy + 34);
-        ctx.lineTo(sx + 18 + m * 12, sy + 44);
-        ctx.stroke();
-      }
+      ctx.beginPath();
+      ctx.moveTo(sx + 20, sy + 18);
+      ctx.lineTo(sx + 26, sy + 7);
+      ctx.moveTo(sx + 32, sy + 18);
+      ctx.lineTo(sx + 38, sy + 7);
+      ctx.stroke();
+      ctx.fillStyle = '#b0483a';
+      ctx.beginPath();
+      ctx.arc(sx + 27, sy + 6, 3.5, 0, Math.PI * 2);
+      ctx.arc(sx + 39, sy + 6, 3.5, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.fillStyle = P.textDim;
     ctx.font = '12px Georgia, serif';

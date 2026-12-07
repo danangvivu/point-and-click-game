@@ -75,6 +75,9 @@ export function tomLine(state) {
   if (state.lampOiled) {
     return "Tom: Oil's in. Now raise the wick, or the flame will drown in its own supper.";
   }
+  if (state.hasMatches) {
+    return "Tom: Matches in hand, girl — and the oil too. Pour it slow, raise the wick, and strike it true the first time.";
+  }
   if (state.hasOil) {
     return "Tom: You've got the oil. Mind you pour it slow — the reservoir's older than you are.";
   }
